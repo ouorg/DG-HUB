@@ -14,7 +14,7 @@ export function NeedDevice({ title }: { title: string }) {
   return (
     <div>
       <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-neutral-500">{t("device.needOne")}</p>
+      <p className="mt-2 text-sm text-[var(--muted)]">{t("device.needOne")}</p>
       <Link to="/admin/devices" className="mt-4 inline-block text-sm">
         {t("device.back")}
       </Link>

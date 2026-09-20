@@ -12,7 +12,7 @@ import {
   listDevicesByAdmin,
   updateDevice,
 } from "../db/devices";
-import { insertActivity, insertUsage, listActivities, listUsageByDevice } from "../db/logs";
+import { insertActivity, insertUsage, listActivities, listUsagePage } from "../db/logs";
 import {
   createShare,
   listSharesByDevice,
@@ -68,12 +68,24 @@ export async function handleAdmin(
     }
   }
 
+  const usageMatch = path.match(/^\/devices\/([^/]+)\/usage$/);
+  if (usageMatch) {
+    const id = decodeURIComponent(usageMatch[1]!);
+    const owned = await getOwnedDevice(env.DB, principal.id, id);
+    if (!owned) return notFound("device");
+    if (method === "GET") {
+      const before = Number(url.searchParams.get("before") ?? 0);
+      const limit = Math.min(50, Number(url.searchParams.get("limit") ?? 20) || 20);
+      return json(await listUsagePage(env.DB, id, before, limit));
+    }
+    if (method === "POST") return postUsage(request, env, id);
+  }
+
   const recordsMatch = path.match(/^\/devices\/([^/]+)\/records$/);
   if (recordsMatch) {
     const id = decodeURIComponent(recordsMatch[1]!);
     const device = await getOwnedDevice(env.DB, principal.id, id);
     if (!device) return notFound("device");
-    if (method === "GET") return json({ records: await listUsageByDevice(env.DB, id) });
     if (method === "POST") return postRecord(request, env, principal, id);
   }
 
@@ -246,6 +258,42 @@ async function patchDevice(
   const now = Date.now();
   await updateDevice(env.DB, principal.id, id, { name, status, now });
   return json({ ...existing, name, status, updated_at: now });
+}
+
+async function postUsage(
+  request: Request,
+  env: Env,
+  deviceId: string,
+): Promise<Response> {
+  const body = await readJson(request);
+  const now = Date.now();
+  const id = newId();
+  const startedAt = Number(body.startedAt ?? now);
+  const endedAt = Number(body.endedAt ?? now);
+  await insertUsage(env.DB, {
+    id,
+    deviceId,
+    startedAt,
+    endedAt,
+    durationMs: Math.max(0, Number(body.durationMs ?? endedAt - startedAt)),
+    maxA: clampInt(body.maxA, 0, 200),
+    maxB: clampInt(body.maxB, 0, 200),
+    stops: clampInt(body.stops, 0, 100000),
+    waves: JSON.stringify(Array.isArray(body.waves) ? body.waves.slice(0, 50) : []),
+    note: String(body.note ?? "").slice(0, 200),
+    tag: normalizeTag(body.tag),
+    now,
+  });
+  return json({ id }, { status: 201 });
+}
+
+function clampInt(v: unknown, lo: number, hi: number): number {
+  const n = Math.round(Number(v ?? 0));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
+}
+
+function normalizeTag(v: unknown): string {
+  return v === "practice" || v === "official" ? v : "";
 }
 
 async function postRecord(

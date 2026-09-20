@@ -6,6 +6,7 @@ import { useSessionRecorder } from "../hooks/useSessionRecorder";
 import { useStrength } from "../hooks/useStrength";
 import { loadSettings, saveSettings, type Settings } from "../lib/settings";
 import i18n from "../i18n";
+import { useDevice } from "../app/DeviceProvider";
 
 export interface ConsoleValue {
   relay: ReturnType<typeof useCoyoteSocket>;
@@ -45,6 +46,7 @@ export function ConsoleProvider({ sessionId, children, mode = "admin" }: Console
   );
 
   const relay = useCoyoteSocket(onEvent, sessionId);
+  const device = useDevice();
 
   useEffect(() => {
     if (!sessionId) {
@@ -108,6 +110,7 @@ export function ConsoleProvider({ sessionId, children, mode = "admin" }: Console
     b: strength.local.b,
     autoSave: settings.autoSave,
     enabled: mode === "admin",
+    deviceId: device?.id ?? null,
   });
 
   const emergencyStop = useCallback(() => {

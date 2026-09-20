@@ -35,7 +35,9 @@
   "public": {
     "kicker": "Public",
     "blurb": "网页主控 DG-LAB 4.0。公开层不能创建设备、不能控制。管理员请登录。被分享者请打开发给你的链接。",
-    "adminLogin": "管理员登录"
+    "adminLogin": "管理员登录",
+    "published": "已公开",
+    "publishedHint": "公开层只读，不能控制。"
   },
   "auth": {
     "createAdmin": "创建管理员",
@@ -255,9 +257,22 @@
       "wave": "波形",
       "strength": "强度",
       "stop": "停止波形",
-      "reconnect": "重连"
+      "reconnect": "重连",
+      "share.create": "创建分享",
+      "share.revoke": "撤销分享",
+      "mcp.create": "创建 MCP 授权",
+      "mcp.revoke": "撤销 MCP 授权",
+      "device.create": "创建设备",
+      "usage.record": "会话记录",
+      "mcp.adjust": "MCP 调强度",
+      "mcp.wave": "MCP 下发波形",
+      "mcp.estop": "MCP 急停"
     },
-    "empty2": "还没有记录。在控制台调节强度或下发波形后会出现。"
+    "empty2": "还没有记录。在控制台调节强度或下发波形后会出现。",
+    "session": "会话",
+    "max": "最高 A {{a}} / B {{b}}",
+    "stops": "{{n}} 次急停",
+    "waves": "{{n}} 个波形"
   },
   "waves": {
     "title": "波形",

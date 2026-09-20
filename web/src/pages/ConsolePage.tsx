@@ -17,7 +17,7 @@ export function ConsolePage() {
   const { relay, strength, recorder, pulse, canControl, emergencyStop, requirePaired, settings, patchSettings } =
     useConsole();
 
-  if (loading && !device) return <p className="text-sm text-neutral-500">{t("device.loadOne")}</p>;
+  if (loading && !device) return <p className="text-sm text-[var(--muted)]">{t("device.loadOne")}</p>;
   if (error) {
     return (
       <EmptyState
@@ -69,7 +69,7 @@ export function ConsolePage() {
           </div>
         }
       />
-      {waitHint ? <p className="mb-4 text-sm text-neutral-500">{waitHint}</p> : null}
+      {waitHint ? <p className="mb-4 text-sm text-[var(--muted)]">{waitHint}</p> : null}
       <section className="dg-kpi sm:grid-cols-4">
         <Stat label={t("control.device")} value={relay.deviceName ?? device.name} />
         <Stat label={t("control.duration")} value={recorder.live ? formatDuration(Date.now() - recorder.live.startedAt) : "—"} />

@@ -18,7 +18,7 @@ export function DeviceSettingsPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  if (loading && !device) return <p className="text-sm text-neutral-500">{t("deviceSettings.loading")}</p>;
+  if (loading && !device) return <p className="text-sm text-[var(--muted)]">{t("deviceSettings.loading")}</p>;
   if (error) {
     return (
       <div>
@@ -80,32 +80,32 @@ export function DeviceSettingsPage() {
       </dl>
       <form className="mb-8 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => void save(e)}>
         <input
-          className="flex-1 rounded-xl border border-black/10 px-3 py-2 text-sm"
+          className="flex-1 rounded-[10px] border border-[var(--border)] px-3 py-2 text-sm"
           defaultValue={device.name}
           onChange={(e) => setName(e.currentTarget.value)}
         />
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
+          className="rounded-[10px] bg-[var(--primary)] px-4 py-2 text-sm text-[var(--primary-fg)]"
         >
           {t("deviceSettings.saveName")}
         </button>
       </form>
-      {msg ? <p className="mb-4 text-sm text-neutral-500">{msg}</p> : null}
+      {msg ? <p className="mb-4 text-sm text-[var(--muted)]">{msg}</p> : null}
       <SharePanel deviceId={deviceId} />
       <p className="mt-4 text-sm">
         <NavLink className="underline" to={`/admin/mcp?device=${deviceId}`}>
           {t("mcp.issueThis")}
         </NavLink>
       </p>
-      <section className="mt-8 rounded-2xl border border-red-200 p-4">
-        <p className="text-sm font-medium text-red-700">{t("deviceSettings.danger")}</p>
-        <p className="mt-1 text-sm text-neutral-500">{t("deviceSettings.dangerHint")}</p>
+      <section className="mt-8 rounded-[12px] border border-red-200 p-4">
+        <p className="text-sm font-medium text-[var(--danger)]">{t("deviceSettings.danger")}</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("deviceSettings.dangerHint")}</p>
         <button
           type="button"
           disabled={busy}
-          className="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm text-white"
+          className="mt-3 rounded-[10px] bg-[var(--danger)] px-4 py-2 text-sm text-[var(--primary-fg)]"
           onClick={() => void remove()}
         >
           {t("deviceSettings.deleteDevice")}
@@ -118,7 +118,7 @@ export function DeviceSettingsPage() {
 function Info({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-neutral-400">{label}</dt>
+      <dt className="text-xs text-[var(--muted)] opacity-70">{label}</dt>
       <dd className="mt-0.5 break-all font-medium">{value}</dd>
     </div>
   );

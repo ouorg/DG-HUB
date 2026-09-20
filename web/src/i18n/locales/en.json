@@ -35,7 +35,9 @@
   "public": {
     "kicker": "Public",
     "blurb": "Web console for DG-LAB 4.0. The public layer cannot create or control devices. Admins should sign in. Shared users should open their link.",
-    "adminLogin": "Admin sign in"
+    "adminLogin": "Admin sign in",
+    "published": "Published",
+    "publishedHint": "Read-only. No control from the public layer."
   },
   "auth": {
     "createAdmin": "Create admin",
@@ -255,9 +257,22 @@
       "wave": "Wave",
       "strength": "Strength",
       "stop": "Stop wave",
-      "reconnect": "Reconnect"
+      "reconnect": "Reconnect",
+      "share.create": "Share created",
+      "share.revoke": "Share revoked",
+      "mcp.create": "MCP grant created",
+      "mcp.revoke": "MCP grant revoked",
+      "device.create": "Device created",
+      "usage.record": "Session recorded",
+      "mcp.adjust": "MCP strength",
+      "mcp.wave": "MCP wave",
+      "mcp.estop": "MCP emergency stop"
     },
-    "empty2": "No records yet. They appear after you adjust strength or send waves in the console."
+    "empty2": "No records yet. They appear after you adjust strength or send waves in the console.",
+    "session": "Session",
+    "max": "peak A {{a}} / B {{b}}",
+    "stops": "{{n}} e-stops",
+    "waves": "{{n}} waves"
   },
   "waves": {
     "title": "Waves",

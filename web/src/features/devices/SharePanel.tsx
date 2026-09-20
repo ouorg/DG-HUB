@@ -77,16 +77,16 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-black/10 p-4">
+    <section className="mt-8 rounded-[12px] border border-[var(--border)] p-4">
       <h2 className="text-base font-semibold">{t("share.title")}</h2>
-      <p className="mt-1 text-sm text-neutral-500">{t("share.blurb")}</p>
+      <p className="mt-1 text-sm text-[var(--muted)]">{t("share.blurb")}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {PRESETS.map((p, i) => (
           <button
             key={`${p.key}-${p.count ?? "never"}`}
             type="button"
-            className={`rounded-full px-3 py-1 text-sm ${i === preset ? "bg-zinc-900 text-white" : "bg-zinc-100"}`}
+            className={`rounded-full px-3 py-1 text-sm ${i === preset ? "bg-[var(--primary)] text-[var(--primary-fg)]" : "bg-[var(--bg-muted)]"}`}
             onClick={() => setPreset(i)}
           >
             {p.count == null ? t(p.key) : t(p.key, { count: p.count })}
@@ -106,7 +106,7 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
           type="password"
-          className="flex-1 rounded-xl border border-black/10 px-3 py-2 text-sm"
+          className="flex-1 rounded-[10px] border border-[var(--border)] px-3 py-2 text-sm"
           placeholder={t("share.passwordPlaceholder")}
           value={password}
           onChange={(e) => setPassword(e.currentTarget.value)}
@@ -114,16 +114,16 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
         <button
           type="button"
           disabled={busy}
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
+          className="rounded-[10px] bg-[var(--primary)] px-4 py-2 text-sm text-[var(--primary-fg)]"
           onClick={() => void create()}
         >
           {t("share.create")}
         </button>
       </div>
-      {err ? <p className="mt-2 text-sm text-red-600">{err}</p> : null}
+      {err ? <p className="mt-2 text-sm text-[var(--danger)]">{err}</p> : null}
 
       {created ? (
-        <div className="mt-4 rounded-xl bg-zinc-50 p-3 text-sm">
+        <div className="mt-4 rounded-[10px] bg-[var(--bg-muted)] p-3 text-sm">
           <p className="font-medium">{t("share.once")}</p>
           <p className="mt-1 break-all font-mono text-xs">{created.url}</p>
           <button
@@ -133,14 +133,14 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
           >
             {t("common.copy")}
           </button>
-          <button type="button" className="ml-2 text-neutral-500" onClick={() => setCreated(null)}>
+          <button type="button" className="ml-2 text-[var(--muted)]" onClick={() => setCreated(null)}>
             {t("common.close")}
           </button>
         </div>
       ) : null}
 
       <ul className="mt-4 divide-y text-sm">
-        {shares.length === 0 ? <li className="py-3 text-neutral-400">{t("share.empty")}</li> : null}
+        {shares.length === 0 ? <li className="py-3 text-[var(--muted)] opacity-70">{t("share.empty")}</li> : null}
         {shares.map((s) => {
           const status = s.revoked ? t("share.revoked") : s.expired ? t("share.expired") : t("share.statusOk");
           return (
@@ -150,12 +150,12 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
                   {status}
                   {s.passwordProtected ? ` · ${t("share.hasPassword")}` : ` · ${t("share.noPassword")}`}
                 </p>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-[var(--muted)] opacity-70">
                   {s.expiresAt ? new Date(s.expiresAt).toLocaleString() : t("share.never")} · {s.permissions.join(", ")}
                 </p>
               </div>
               {!s.revoked ? (
-                <button type="button" disabled={busy} className="text-red-600" onClick={() => void revoke(s.id)}>
+                <button type="button" disabled={busy} className="text-[var(--danger)]" onClick={() => void revoke(s.id)}>
                   {t("share.revoke")}
                 </button>
               ) : null}

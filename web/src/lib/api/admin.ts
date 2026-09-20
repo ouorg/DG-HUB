@@ -44,6 +44,15 @@ export const adminApi = {
     }),
   deleteDevice: (id: string) =>
     api<{ ok: boolean }>(`/api/admin/devices/${id}`, { method: "DELETE" }),
+  usage: (id: string, before?: number) => {
+    const q = before ? `?before=${before}&limit=20` : "?limit=20";
+    return api<{ items: UsageRecord[]; hasMore: boolean }>(`/api/admin/devices/${id}/usage${q}`);
+  },
+  postUsage: (id: string, body: Omit<UsageRecord, "id" | "createdAt">) =>
+    api<{ id: string }>(`/api/admin/devices/${id}/usage`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   activities: (id: string, before?: number) => {
     const q = before ? `?before=${before}&limit=20` : "?limit=20";
     return api<{ items: Activity[]; hasMore: boolean }>(`/api/admin/devices/${id}/activities${q}`);
@@ -79,6 +88,20 @@ export interface Activity {
   action: string;
   payload: string | null;
   created_at: number;
+}
+
+/** Server-side session record (D1 `usage_records`). */
+export interface UsageRecord {
+  id: string;
+  startedAt: number;
+  endedAt: number;
+  durationMs: number;
+  maxA: number;
+  maxB: number;
+  stops: number;
+  waves: string[];
+  note: string;
+  tag: string;
 }
 
 export interface ShareRecord {

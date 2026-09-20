@@ -109,18 +109,18 @@ export function McpPage() {
   return (
     <>
       <PageHeader title={t("mcp.title")} description={t("mcp.desc2")} />
-      {err ? <p className="mb-3 text-sm text-red-600">{err}</p> : null}
+      {err ? <p className="mb-3 text-sm text-[var(--danger)]">{err}</p> : null}
 
-      <section className="rounded-2xl border border-black/10 p-4">
+      <section className="rounded-[12px] border border-[var(--border)] p-4">
         <h2 className="text-base font-semibold">{t("mcp.new")}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
             {t("mcp.name")}
-            <input className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" value={name} onChange={(e) => setName(e.currentTarget.value)} />
+            <input className="mt-1 w-full rounded-[10px] border border-[var(--border)] px-3 py-2" value={name} onChange={(e) => setName(e.currentTarget.value)} />
           </label>
           <label className="text-sm">
             {t("mcp.ttl")}
-            <select className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" value={preset} onChange={(e) => setPreset(Number(e.currentTarget.value))}>
+            <select className="mt-1 w-full rounded-[10px] border border-[var(--border)] px-3 py-2" value={preset} onChange={(e) => setPreset(Number(e.currentTarget.value))}>
               {PRESETS.map((p, i) => (
                 <option key={`${p.key}-${p.count ?? "never"}`} value={i}>
                   {p.count == null ? t(p.key) : t(p.key, { count: p.count })}
@@ -140,7 +140,7 @@ export function McpPage() {
           </label>
         </div>
         {scope === "devices" ? (
-          <ul className="mt-2 max-h-40 overflow-auto rounded-xl border border-black/10 p-2 text-sm">
+          <ul className="mt-2 max-h-40 overflow-auto rounded-[10px] border border-[var(--border)] p-2 text-sm">
             {devices.map((d) => (
               <li key={d.id}>
                 <label className="flex items-center gap-2 py-1">
@@ -149,7 +149,7 @@ export function McpPage() {
                 </label>
               </li>
             ))}
-            {devices.length === 0 ? <li className="text-neutral-500">{t("mcp.noDevices")}</li> : null}
+            {devices.length === 0 ? <li className="text-[var(--muted)]">{t("mcp.noDevices")}</li> : null}
           </ul>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
@@ -176,7 +176,7 @@ export function McpPage() {
         <button
           type="button"
           disabled={busy}
-          className="mt-4 rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50"
+          className="mt-4 rounded-[10px] bg-[var(--primary)] px-4 py-2 text-sm text-[var(--primary-fg)] disabled:opacity-50"
           onClick={() => void create()}
         >
           {busy ? "…" : t("mcp.issue")}
@@ -184,15 +184,15 @@ export function McpPage() {
       </section>
 
       {created ? (
-        <section className="mt-4 rounded-2xl border border-black/10 p-4">
+        <section className="mt-4 rounded-[12px] border border-[var(--border)] p-4">
           <p className="text-sm font-medium">{t("mcp.tokenOnce2")}</p>
           <p className="mt-2 break-all font-mono text-xs">URL {created.url}</p>
           <p className="mt-1 break-all font-mono text-xs">Token {created.token}</p>
-          <pre className="mt-3 overflow-auto rounded-xl bg-neutral-50 p-3 text-xs">{sample}</pre>
+          <pre className="mt-3 overflow-auto rounded-[10px] bg-[var(--bg-muted)] p-3 text-xs">{sample}</pre>
           <button type="button" className="mt-2 text-sm" onClick={() => void navigator.clipboard.writeText(sample)}>
             {t("mcp.copyConfig")}
           </button>
-          <button type="button" className="ml-3 text-sm text-neutral-500" onClick={() => setCreated(null)}>
+          <button type="button" className="ml-3 text-sm text-[var(--muted)]" onClick={() => setCreated(null)}>
             {t("common.close")}
           </button>
         </section>
@@ -200,24 +200,24 @@ export function McpPage() {
 
       <ul className="mt-6 flex flex-col gap-2">
         {grants.map((g) => (
-          <li key={g.id} className="rounded-2xl border border-black/5 px-4 py-3 text-sm">
+          <li key={g.id} className="rounded-[12px] border border-[var(--border)] px-4 py-3 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">{g.name}</p>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-[var(--muted)]">
                   {g.scope === "all" ? t("mcp.allDevices") : t("mcp.deviceCount", { count: g.deviceIds.length })} · A{g.capA}/B{g.capB} {t("mcp.capStep")}{g.capStep} ·{" "}
                   {g.revoked ? t("mcp.statusRevoked") : g.expired ? t("mcp.statusExpired") : g.expiresAt ? new Date(g.expiresAt).toLocaleString() : t("mcp.permanent")}
                 </p>
               </div>
               {!g.revoked && !g.expired ? (
-                <button type="button" className="text-red-600" onClick={() => void revoke(g.id)}>
+                <button type="button" className="text-[var(--danger)]" onClick={() => void revoke(g.id)}>
                   {t("mcp.revoke")}
                 </button>
               ) : null}
             </div>
           </li>
         ))}
-        {grants.length === 0 ? <li className="text-sm text-neutral-500">{t("mcp.noGrants")}</li> : null}
+        {grants.length === 0 ? <li className="text-sm text-[var(--muted)]">{t("mcp.noGrants")}</li> : null}
       </ul>
     </>
   );
@@ -241,7 +241,7 @@ function Num({
         type="number"
         min={0}
         max={max}
-        className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2"
+        className="mt-1 w-full rounded-[10px] border border-[var(--border)] px-3 py-2"
         value={value}
         onChange={(e) => onChange(Number(e.currentTarget.value))}
       />

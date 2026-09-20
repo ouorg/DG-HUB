@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { adminApi } from "../lib/api/admin";
 import {
   clearAllRecords,
   deleteRecord,
@@ -14,6 +15,8 @@ export function useSessionRecorder(opts: {
   b: number;
   autoSave: boolean;
   enabled?: boolean;
+  /** When set, finalized sessions are mirrored to D1 via this device id. */
+  deviceId?: string | null;
 }) {
   const [records, setRecords] = useState<SessionRecord[]>(() =>
     typeof window === "undefined" ? [] : loadRecords(),
@@ -84,9 +87,22 @@ export function useSessionRecorder(opts: {
       if (opts.autoSave || extra) {
         setRecords((list) => upsertRecord(list, saved));
       }
+      if (opts.deviceId) {
+        void adminApi.postUsage(opts.deviceId, {
+          startedAt: saved.startedAt,
+          endedAt: saved.endedAt,
+          durationMs: saved.durationMs,
+          maxA: saved.maxA,
+          maxB: saved.maxB,
+          stops: saved.stops,
+          waves: saved.waves,
+          note: saved.note,
+          tag: saved.tag,
+        });
+      }
       return saved;
     },
-    [opts.autoSave],
+    [opts.autoSave, opts.deviceId],
   );
 
   useEffect(() => {

@@ -63,25 +63,25 @@ export function SharePage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">Share</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)] opacity-70">Share</p>
         <h1 className="mt-2 text-3xl font-semibold">{meta.deviceName ?? t("control.device")}</h1>
-        <p className="mt-2 text-sm text-neutral-500">
+        <p className="mt-2 text-sm text-[var(--muted)]">
           {meta.requiresPassword ? t("share.needPasswordHint") : t("common.loading")}
         </p>
         {meta.requiresPassword ? (
           <form className="mt-6 flex flex-col gap-3" onSubmit={(e) => void unlock(e)}>
             <input
               type="password"
-              className="rounded-xl border border-black/10 px-3 py-2 text-sm"
+              className="rounded-[10px] border border-[var(--border)] px-3 py-2 text-sm"
               placeholder={t("share.passwordPlaceholder")}
               value={password}
               onChange={(e) => setPassword(e.currentTarget.value)}
             />
-            {unlockErr ? <p className="text-sm text-red-600">{unlockErr}</p> : null}
+            {unlockErr ? <p className="text-sm text-[var(--danger)]">{unlockErr}</p> : null}
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
+              className="rounded-[10px] bg-[var(--primary)] px-4 py-2 text-sm text-[var(--primary-fg)]"
             >
               {t("share.unlock")}
             </button>
@@ -112,22 +112,22 @@ function ShareDesk({ session }: { session: ShareUnlock }) {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-neutral-400">{t("share.limited")}</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] opacity-70">{t("share.limited")}</p>
           <h1 className="text-2xl font-semibold">{session.deviceName}</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             {t("share.controller")} {relay.state}
             {relay.appId ? ` · ${t("pair.appOn")}` : ` · ${t("pair.waitApp")}`}
           </p>
         </div>
         <div className="flex gap-2">
           {(relay.state === "disconnected" || relay.state === "error" || relay.state === "idle") && (
-            <button type="button" className="rounded-xl border px-3 py-1.5 text-sm" onClick={relay.connect}>
+            <button type="button" className="rounded-[10px] border px-3 py-1.5 text-sm" onClick={relay.connect}>
               {t("control.reconnect")}
             </button>
           )}
           <button
             type="button"
-            className="rounded-xl border px-3 py-1.5 text-sm"
+            className="rounded-[10px] border px-3 py-1.5 text-sm"
             onClick={() => void shareApi.logout().then(() => window.location.reload())}
           >
             {t("share.logout")}
@@ -153,7 +153,7 @@ function ShareDesk({ session }: { session: ShareUnlock }) {
       ) : showStop ? (
         <button
           type="button"
-          className="mb-4 w-full rounded-xl bg-red-600 py-3 text-white"
+          className="mb-4 w-full rounded-[10px] bg-[var(--danger)] py-3 text-[var(--primary-fg)]"
           onClick={emergencyStop}
         >
           {t("control.estop")}
