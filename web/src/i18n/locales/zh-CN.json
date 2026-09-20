@@ -16,7 +16,11 @@
     "appearance": "外观",
     "themeLight": "浅色",
     "themeDark": "深色",
-    "themeSystem": "跟随系统"
+    "themeSystem": "跟随系统",
+    "back": "返回",
+    "close": "关闭",
+    "localeZh": "中文",
+    "localeEn": "English"
   },
   "nav": {
     "devices": "设备",
@@ -103,7 +107,8 @@
     "connectRelay": "连接中继",
     "disconnect": "断开",
     "disconnectConfirm": "断开中继？",
-    "disconnectDesc": "断开后 APP 会收到 controller_disconnected，需要重新扫码。"
+    "disconnectDesc": "断开后 APP 会收到 controller_disconnected，需要重新扫码。",
+    "stopped": "已停止波形"
   },
   "pair": {
     "title": "配对",
@@ -125,7 +130,10 @@
     "connectRelay": "连接中继",
     "disconnect": "断开",
     "disconnectTitle": "断开中继？",
-    "disconnectDesc": "断开后 APP 会收到 controller_disconnected，需要重新扫码。"
+    "disconnectDesc": "断开后 APP 会收到 controller_disconnected，需要重新扫码。",
+    "attached": "{{name}} · 可到控制台",
+    "joined": "已接入",
+    "toConsole": "可到控制台"
   },
   "share": {
     "title": "分享链接",
@@ -143,7 +151,28 @@
     "needPassword": "需要密码",
     "unlock": "解锁",
     "logout": "退出分享",
-    "limited": "有限控制"
+    "limited": "有限控制",
+    "permFull": "全量控制",
+    "permStrength": "强度",
+    "permWave": "波形",
+    "permStop": "急停",
+    "permPair": "看配对码",
+    "hours": "{{count}} 小时",
+    "days": "{{count}} 天",
+    "never": "永不过期",
+    "empty": "还没有分享",
+    "hasPassword": "有密码",
+    "noPassword": "无密码",
+    "passwordPlaceholder": "可选密码",
+    "needPasswordHint": "输入密码后才能控制这一台设备。",
+    "unlocking": "正在解锁…",
+    "sharePassword": "分享密码",
+    "controller": "控制端",
+    "appOn": "APP 已连接",
+    "appOff": "等待 APP",
+    "joined": "已接入",
+    "attached": "{{name}} · 可到控制台",
+    "statusOk": "有效"
   },
   "mcp": {
     "title": "MCP",
@@ -165,7 +194,23 @@
     "statusOk": "有效",
     "statusRevoked": "已撤销",
     "statusExpired": "已过期",
-    "issueThis": "为这台签发 MCP"
+    "issueThis": "为这台签发 MCP",
+    "desc2": "给 Claude / Cursor / Grok 签发远程控制授权。匿名用户看不见。",
+    "noDevices": "还没有设备",
+    "capRpm": "次/分钟",
+    "capWaveS": "波形秒",
+    "issue": "签发",
+    "tokenOnce2": "只显示一次，关掉就没了",
+    "copyConfig": "复制配置",
+    "revokeConfirm": "撤销后 Token 立刻失效。",
+    "allDevices": "全部设备",
+    "deviceCount": "{{count}} 台",
+    "permanent": "永久",
+    "noGrants": "还没有 MCP 授权",
+    "defaultName": "Claude 家用",
+    "permStrength": "强度",
+    "permWave": "波形",
+    "permStop": "急停"
   },
   "settings": {
     "title": "设置",
@@ -199,14 +244,59 @@
     "title": "记录",
     "desc": "{{name}} 的控制操作",
     "empty": "暂无记录",
-    "more": "加载更多"
+    "more": "加载更多",
+    "emptyHint": "还没有记录。在控制台调节强度或下发波形后会出现。",
+    "channel": "· 通道 {{channel}}",
+    "wave": "· 波形 {{wave}}",
+    "strength": "· 强度 {{strength}}",
+    "missingBack": "设备不存在，返回",
+    "action": {
+      "estop": "急停",
+      "wave": "波形",
+      "strength": "强度",
+      "stop": "停止波形",
+      "reconnect": "重连"
+    },
+    "empty2": "还没有记录。在控制台调节强度或下发波形后会出现。"
   },
   "waves": {
     "title": "波形",
     "loopA": "循环 A",
     "loopB": "循环 B",
     "stopA": "停 A",
-    "stopB": "停 B"
+    "stopB": "停 B",
+    "library": "波形库",
+    "desc": "官方 24 波形循环下发（本机分批重发）。也可导入 .pulse / zip。",
+    "import": "导入",
+    "needPair": "配对完成后可下发。卡片仍可浏览。",
+    "builtin": "内置",
+    "mine": "我的波形",
+    "emptyTitle": "还没有导入波形",
+    "emptyDesc": "选择 .pulse 或包含多个 .pulse 的 zip。",
+    "loopHint": "循环播放，再点即停",
+    "durationHint": "{{seconds}} 秒 · {{frames}} 帧",
+    "source": "波形数据来自 dglab-kit（MIT）。循环不依赖 App 的 d=0。",
+    "renameTitle": "重命名",
+    "nameLabel": "名称",
+    "deleteTitle": "删除这个波形？",
+    "deleteDesc": "仅从本机列表移除。",
+    "loopToast": "{{label}} 循环「{{name}}」",
+    "imported": "已导入 {{count}} 个波形",
+    "importPartial": "{{ok}} 成功，{{fail}} 失败",
+    "importFail": "导入失败",
+    "unparsed": "无法解析",
+    "failSep": "；",
+    "libraryDesc": "官方 24 波形循环下发（本机分批重发）。也可导入 .pulse / zip。",
+    "noImported": "还没有导入波形",
+    "noImportedDesc": "选择 .pulse 或包含多个 .pulse 的 zip。",
+    "framesHint": "{{seconds}} 秒 · {{frames}} 帧",
+    "holding": "{{channel}} 循环「{{name}}」",
+    "importFailed": "导入失败",
+    "rename": "重命名",
+    "name": "名称",
+    "removeTitle": "删除这个波形？",
+    "removeDesc": "仅从本机列表移除。",
+    "credit": "波形数据来自 dglab-kit（MIT）。循环不依赖 App 的 d=0。"
   },
   "relay": {
     "connected": "中继已连接，请扫码",
@@ -222,13 +312,50 @@
     "noHello": "未收到 hello",
     "fail": "连接失败",
     "badJson": "收到非 JSON 帧",
-    "wsFail": "WebSocket 连接失败"
+    "wsFail": "WebSocket 连接失败",
+    "appFeedback": "APP 反馈",
+    "action": "动作 {{action}}",
+    "upgrade": "无法升级 {{url}}",
+    "upgradeFailed": "无法升级 {{url}}"
   },
   "deviceSettings": {
     "title": "设备设置",
     "danger": "危险操作",
     "dangerHint": "删除后无法恢复。",
     "saveName": "保存名称",
-    "saved": "已保存"
+    "saved": "已保存",
+    "loading": "加载中…",
+    "status": "状态",
+    "controller": "控制端",
+    "app": "APP",
+    "appOn": "已连接",
+    "appOff": "未连接",
+    "deleteConfirm": "确定删除这台设备？配对码立即失效。",
+    "deleteDevice": "删除设备",
+    "lastSeen": "最后在线"
+  },
+  "record": {
+    "durationFormat": "{{hours}} 小时 {{minutes}} 分 {{seconds}} 秒",
+    "tag": {
+      "practice": "练习",
+      "official": "正式",
+      "": ""
+    }
+  },
+  "session": {
+    "title": "会话",
+    "targetId": "控制端 ID",
+    "appId": "APP ID"
+  },
+  "pulse": {
+    "emptyFile": "空文件",
+    "unrecognized": "无法识别为 .pulse / hex / JSON 波形",
+    "missingEq": "缺少 = 数据段",
+    "tooShort": "波形数据太短",
+    "noPoints": "没有有效脉冲点",
+    "noFrames": "没有有效帧",
+    "unnamed": "未命名",
+    "noPulseInZip": "zip 内没有 .pulse 文件",
+    "missingData": "缺少 = 数据段"
   }
 }

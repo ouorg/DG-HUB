@@ -25,8 +25,8 @@ export function ThemeLocaleControls({ compact }: { compact?: boolean }) {
         value={locale}
         onChange={(e) => setLocale(e.currentTarget.value as AppLocale)}
       >
-        <option value="zh-CN">中文</option>
-        <option value="en">English</option>
+        <option value="zh-CN">{t("common.localeZh")}</option>
+        <option value="en">{t("common.localeEn")}</option>
       </select>
     </div>
   );

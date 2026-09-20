@@ -1,3 +1,5 @@
+import i18n from "../../i18n";
+
 const PREFIX = "Dungeonlab+pulse:";
 const MAX_FRAMES = 300; // 30s @ 100ms
 
@@ -9,7 +11,7 @@ export interface ParsedPulse {
 
 export function normalizePulseText(raw: string): string {
   let t = raw.replace(/^\uFEFF/, "").trim().replace(/\r\n/g, "\n");
-  if (!t) throw new Error("空文件");
+  if (!t) throw new Error(i18n.t("pulse.emptyFile"));
   if (
     !t.includes("Dungeonlab+pulse") &&
     t.includes("+section+") &&
@@ -39,7 +41,7 @@ export function parsePulseText(raw: string, fallbackName: string): ParsedPulse {
   const nums = tryNumberList(text, fallbackName);
   if (nums) return nums;
 
-  throw new Error("无法识别为 .pulse / hex / JSON 波形");
+  throw new Error(i18n.t("pulse.unrecognized"));
 }
 
 function tryJson(text: string, fallbackName: string): ParsedPulse | null {
@@ -90,7 +92,7 @@ function parseDungeonlab(text: string, fallbackName: string): ParsedPulse {
   const idx = text.toLowerCase().indexOf("dungeonlab+pulse:");
   const body = idx >= 0 ? text.slice(idx + PREFIX.length) : text;
   const eq = body.indexOf("=");
-  if (eq < 0) throw new Error("缺少 = 数据段");
+  if (eq < 0) throw new Error(i18n.t("pulse.missingData"));
   const head = body.slice(0, eq);
   const data = body.slice(eq + 1);
   const name = (head.split(",")[0] || fallbackName).trim() || fallbackName;
@@ -102,7 +104,7 @@ function parseDungeonlab(text: string, fallbackName: string): ParsedPulse {
       if (Number.isFinite(n)) nums.push(n);
     }
   }
-  if (nums.length < 2) throw new Error("波形数据太短");
+  if (nums.length < 2) throw new Error(i18n.t("pulse.tooShort"));
   return pairsToFrames(name, toPairs(nums));
 }
 
@@ -125,7 +127,7 @@ function flattenPairs(data: unknown[]): Array<[number, number]> {
 }
 
 function pairsToFrames(name: string, pairs: Array<[number, number]>): ParsedPulse {
-  if (pairs.length === 0) throw new Error("没有有效脉冲点");
+  if (pairs.length === 0) throw new Error(i18n.t("pulse.noPoints"));
   const frames: string[] = [];
   for (let i = 0; i < pairs.length && frames.length < MAX_FRAMES; i += 4) {
     const chunk = pairs.slice(i, i + 4);
@@ -153,9 +155,9 @@ function packFrames(name: string, frames: string[]): ParsedPulse {
     .map((f) => f.replace(/\s/g, "").toUpperCase())
     .filter((f) => /^[0-9A-F]{16}$/.test(f))
     .slice(0, MAX_FRAMES);
-  if (clean.length === 0) throw new Error("没有有效帧");
+  if (clean.length === 0) throw new Error(i18n.t("pulse.noFrames"));
   return {
-    name: name.trim() || "未命名",
+    name: name.trim() || i18n.t("pulse.unnamed"),
     frames: clean,
     durationMs: clean.length * 100,
   };

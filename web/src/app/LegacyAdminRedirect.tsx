@@ -1,4 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export function LegacyAdminRedirect() {
   const splat = useParams()["*"] ?? "";
@@ -9,12 +10,13 @@ export function LegacyAdminRedirect() {
 }
 
 export function NeedDevice({ title }: { title: string }) {
+  const { t } = useTranslation();
   return (
     <div>
       <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-neutral-500">先去设备列表添加一台。</p>
+      <p className="mt-2 text-sm text-neutral-500">{t("device.needOne")}</p>
       <Link to="/admin/devices" className="mt-4 inline-block text-sm">
-        返回设备
+        {t("device.back")}
       </Link>
     </div>
   );

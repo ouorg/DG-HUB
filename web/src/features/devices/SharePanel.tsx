@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { adminApi, type CreatedShare, type ShareRecord } from "../../lib/api/admin";
 
-const PERMS: { id: string; label: string }[] = [
-  { id: "device.control", label: "全量控制" },
-  { id: "device.control.strength", label: "强度" },
-  { id: "device.control.wave", label: "波形" },
-  { id: "device.control.stop", label: "急停" },
-  { id: "device.pair.read", label: "看配对码" },
+const PERMS: { id: string; key: string }[] = [
+  { id: "device.control", key: "share.permFull" },
+  { id: "device.control.strength", key: "share.permStrength" },
+  { id: "device.control.wave", key: "share.permWave" },
+  { id: "device.control.stop", key: "share.permStop" },
+  { id: "device.pair.read", key: "share.permPair" },
 ];
 
-const PRESETS: { label: string; ms: number | null }[] = [
-  { label: "1 小时", ms: 60 * 60 * 1000 },
-  { label: "6 小时", ms: 6 * 60 * 60 * 1000 },
-  { label: "24 小时", ms: 24 * 60 * 60 * 1000 },
-  { label: "7 天", ms: 7 * 24 * 60 * 60 * 1000 },
-  { label: "永不过期", ms: null },
+const PRESETS: { key: string; count?: number; ms: number | null }[] = [
+  { key: "share.hours", count: 1, ms: 60 * 60 * 1000 },
+  { key: "share.hours", count: 6, ms: 6 * 60 * 60 * 1000 },
+  { key: "share.hours", count: 24, ms: 24 * 60 * 60 * 1000 },
+  { key: "share.days", count: 7, ms: 7 * 24 * 60 * 60 * 1000 },
+  { key: "share.never", ms: null },
 ];
 
 export function SharePanel({ deviceId }: { deviceId: string }) {
+  const { t } = useTranslation();
   const [shares, setShares] = useState<ShareRecord[]>([]);
   const [password, setPassword] = useState("");
   const [preset, setPreset] = useState(2);
@@ -62,7 +64,7 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
   }
 
   async function revoke(id: string) {
-    if (!window.confirm("撤销后链接立刻失效。")) return;
+    if (!window.confirm(t("share.revokeConfirm"))) return;
     setBusy(true);
     try {
       await adminApi.revokeShare(deviceId, id);
@@ -76,18 +78,18 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
 
   return (
     <section className="mt-8 rounded-2xl border border-black/10 p-4">
-      <h2 className="text-base font-semibold">分享链接</h2>
-      <p className="mt-1 text-sm text-neutral-500">拿到链接的人只能控这一台，不能看其它设备、不能删、不能再开分享。</p>
+      <h2 className="text-base font-semibold">{t("share.title")}</h2>
+      <p className="mt-1 text-sm text-neutral-500">{t("share.blurb")}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {PRESETS.map((p, i) => (
           <button
-            key={p.label}
+            key={`${p.key}-${p.count ?? "never"}`}
             type="button"
             className={`rounded-full px-3 py-1 text-sm ${i === preset ? "bg-zinc-900 text-white" : "bg-zinc-100"}`}
             onClick={() => setPreset(i)}
           >
-            {p.label}
+            {p.count == null ? t(p.key) : t(p.key, { count: p.count })}
           </button>
         ))}
       </div>
@@ -96,7 +98,7 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
         {PERMS.map((p) => (
           <label key={p.id} className="flex items-center gap-1.5">
             <input type="checkbox" checked={perms.includes(p.id)} onChange={() => togglePerm(p.id)} />
-            {p.label}
+            {t(p.key)}
           </label>
         ))}
       </div>
@@ -105,7 +107,7 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
         <input
           type="password"
           className="flex-1 rounded-xl border border-black/10 px-3 py-2 text-sm"
-          placeholder="可选密码"
+          placeholder={t("share.passwordPlaceholder")}
           value={password}
           onChange={(e) => setPassword(e.currentTarget.value)}
         />
@@ -115,46 +117,46 @@ export function SharePanel({ deviceId }: { deviceId: string }) {
           className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
           onClick={() => void create()}
         >
-          生成链接
+          {t("share.create")}
         </button>
       </div>
       {err ? <p className="mt-2 text-sm text-red-600">{err}</p> : null}
 
       {created ? (
         <div className="mt-4 rounded-xl bg-zinc-50 p-3 text-sm">
-          <p className="font-medium">完整 URL 只显示一次</p>
+          <p className="font-medium">{t("share.once")}</p>
           <p className="mt-1 break-all font-mono text-xs">{created.url}</p>
           <button
             type="button"
             className="mt-2 rounded-lg border px-3 py-1"
             onClick={() => void navigator.clipboard.writeText(created.url)}
           >
-            复制
+            {t("common.copy")}
           </button>
           <button type="button" className="ml-2 text-neutral-500" onClick={() => setCreated(null)}>
-            关闭
+            {t("common.close")}
           </button>
         </div>
       ) : null}
 
       <ul className="mt-4 divide-y text-sm">
-        {shares.length === 0 ? <li className="py-3 text-neutral-400">还没有分享</li> : null}
+        {shares.length === 0 ? <li className="py-3 text-neutral-400">{t("share.empty")}</li> : null}
         {shares.map((s) => {
-          const status = s.revoked ? "已撤销" : s.expired ? "已过期" : "有效";
+          const status = s.revoked ? t("share.revoked") : s.expired ? t("share.expired") : t("share.statusOk");
           return (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <div>
                 <p>
                   {status}
-                  {s.passwordProtected ? " · 有密码" : " · 无密码"}
+                  {s.passwordProtected ? ` · ${t("share.hasPassword")}` : ` · ${t("share.noPassword")}`}
                 </p>
                 <p className="text-xs text-neutral-400">
-                  {s.expiresAt ? new Date(s.expiresAt).toLocaleString() : "永不过期"} · {s.permissions.join(", ")}
+                  {s.expiresAt ? new Date(s.expiresAt).toLocaleString() : t("share.never")} · {s.permissions.join(", ")}
                 </p>
               </div>
               {!s.revoked ? (
                 <button type="button" disabled={busy} className="text-red-600" onClick={() => void revoke(s.id)}>
-                  撤销
+                  {t("share.revoke")}
                 </button>
               ) : null}
             </li>

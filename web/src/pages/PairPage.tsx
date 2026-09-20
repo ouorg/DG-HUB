@@ -8,24 +8,26 @@ import { NeedDevice } from "../app/LegacyAdminRedirect";
 import { useDeviceState } from "../app/DeviceProvider";
 import { qrPayload } from "../lib/protocol";
 import { useConsole } from "../state/ConsoleProvider";
+import { useTranslation } from "react-i18next";
 
 export function PairPage() {
+  const { t } = useTranslation();
   const { device, loading, error } = useDeviceState();
   const { relay } = useConsole();
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
-  if (loading && !device) return <Text variant="secondary">加载设备…</Text>;
+  if (loading && !device) return <Text variant="secondary">{t("device.loadOne")}</Text>;
   if (error) {
     return (
       <div className="flex flex-col gap-3">
-        <Text variant="body">设备不存在</Text>
+        <Text variant="body">{t("device.missing")}</Text>
         <NavLink to="/admin/devices">
-          <Button size="sm">返回设备</Button>
+          <Button size="sm">{t("device.back")}</Button>
         </NavLink>
       </div>
     );
   }
-  if (!device) return <NeedDevice title="配对" />;
+  if (!device) return <NeedDevice title={t("nav.pair")} />;
 
   const sessionId = device.session_id;
   const qrUrl = qrPayload(origin, sessionId);
@@ -34,8 +36,8 @@ export function PairPage() {
   return (
     <>
       <PageHeader
-        title="配对"
-        description={`${device.name} · DG-LAB 4.0 扫码接入`}
+        title={t("pair.title")}
+        description={t("pair.desc", { name: device.name })}
         actions={
           <ConnectActions
             state={relay.state}
@@ -46,8 +48,8 @@ export function PairPage() {
       />
 
       <section className="dg-panel grid gap-2 px-5 py-4 sm:grid-cols-2">
-        <Meta label="设备" value={device.name} />
-        <Meta label="状态" value={appOnline ? "在线" : "离线"} />
+        <Meta label={t("control.device")} value={device.name} />
+        <Meta label={t("pair.status")} value={appOnline ? t("device.online") : t("device.offline")} />
         <Meta label="Device ID" value={device.id} mono />
         <Meta label="Session ID" value={device.session_id} mono />
       </section>
@@ -56,11 +58,11 @@ export function PairPage() {
         <section className="dg-panel px-5 py-4">
           <Text variant="body" bold>
             {relay.state === "connected" || relay.state === "connecting"
-              ? "等待 APP"
-              : "请先连接控制端"}
+              ? t("pair.waitApp")
+              : t("pair.connectFirst")}
           </Text>
           <Text variant="secondary" size="sm">
-            控制端连上后扫码。APP 蓝牙连上郊狼后会出现设备。
+            {t("pair.hint")}
           </Text>
         </section>
       ) : null}
@@ -69,14 +71,14 @@ export function PairPage() {
         <section className="dg-panel flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
             <Text variant="body" bold>
-              APP 已连接
+              {t("pair.appOn")}
             </Text>
             <Text variant="secondary" size="sm">
-              {relay.deviceName ?? relay.slotId ?? "已接入"} · 可到控制台
+              {relay.deviceName ?? relay.slotId ?? t("pair.joined")} · {t("pair.toConsole")}
             </Text>
           </div>
           <NavLink to={`/admin/devices/${device.id}`}>
-            <Button>进入控制台</Button>
+            <Button>{t("pair.goConsole")}</Button>
           </NavLink>
         </section>
       ) : null}

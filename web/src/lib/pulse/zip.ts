@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import i18n from "../../i18n";
 
 export async function extractPulseFiles(
   file: File,
@@ -18,6 +19,6 @@ export async function extractPulseFiles(
     );
   });
   await Promise.all(jobs);
-  if (out.length === 0) throw new Error("zip 内没有 .pulse 文件");
+  if (out.length === 0) throw new Error(i18n.t("pulse.noPulseInZip"));
   return out;
 }

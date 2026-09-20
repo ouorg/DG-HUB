@@ -7,7 +7,7 @@ import {
   type RpcReq,
   type V4ChannelId,
 } from "../lib/protocol";
-import { pulseOp } from "../lib/waves";
+import { pulseOp } from "../lib/protocol";
 
 type ChName = "A" | "B";
 
@@ -22,7 +22,7 @@ interface Options {
 }
 
 /**
- * 循环波形：本机分批重发。不依赖 App 的 d=0（AI-for-Coyote 实测不可靠）。
+ * Loop waves: local batched resend. Does not depend on the app's d=0 (AI-for-Coyote measured unreliable).
  */
 export function usePulseHold({ canControl, slotId, sendRpc }: Options) {
   const timers = useRef<Partial<Record<ChName, number>>>({});

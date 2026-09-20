@@ -1,22 +1,19 @@
-import { createContext, useContext, useEffect, useCallback, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAppToast } from "../lib/toast";
 import { useCoyoteSocket, type RelayEvent } from "../hooks/useCoyoteSocket";
 import { usePulseHold } from "../hooks/usePulseHold";
 import { useSessionRecorder } from "../hooks/useSessionRecorder";
 import { useStrength } from "../hooks/useStrength";
 import { loadSettings, saveSettings, type Settings } from "../lib/settings";
-import { adminApi } from "../lib/api/admin";
-import { useAuth } from "../app/auth/AuthProvider";
 import i18n from "../i18n";
-import { useDevice } from "../app/DeviceProvider";
 
-interface ConsoleValue {
+export interface ConsoleValue {
   relay: ReturnType<typeof useCoyoteSocket>;
   strength: ReturnType<typeof useStrength>;
-  recorder: ReturnType<typeof useSessionRecorder>;
   pulse: ReturnType<typeof usePulseHold>;
+  recorder: ReturnType<typeof useSessionRecorder> | null;
   settings: Settings;
-  patchSettings: (partial: Partial<Settings>) => void;
+  patchSettings?: (partial: Partial<Settings>) => void;
   canControl: boolean;
   requirePaired: () => boolean;
   emergencyStop: () => void;
@@ -24,7 +21,15 @@ interface ConsoleValue {
 
 const Ctx = createContext<ConsoleValue | null>(null);
 
-export function ConsoleProvider({ children }: { children: ReactNode }) {
+export interface ConsoleProviderProps {
+  /** Device session id to connect as controller. */
+  sessionId: string | null;
+  children: ReactNode;
+  /** Other console roles keep local-only record tracking. */
+  mode?: "admin" | "share";
+}
+
+export function ConsoleProvider({ sessionId, children, mode = "admin" }: ConsoleProviderProps) {
   const toast = useAppToast();
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
 
@@ -39,9 +44,6 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
     [toast],
   );
 
-  const device = useDevice();
-  const { me } = useAuth();
-  const sessionId = me && device?.session_id ? device.session_id : null;
   const relay = useCoyoteSocket(onEvent, sessionId);
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
     // connect/disconnect identities follow sessionId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
+
   const requirePaired = useCallback(() => {
     if (relay.state !== "paired") {
       toast.add({
@@ -104,19 +107,22 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
     a: strength.local.a,
     b: strength.local.b,
     autoSave: settings.autoSave,
+    enabled: mode === "admin",
   });
 
   const emergencyStop = useCallback(() => {
     if (!canControl) {
-      toast.add({ title: "当前无设备", variant: "warning" });
+      toast.add({ title: i18n.t("control.noDevice"), variant: "warning" });
       return;
     }
     if (strength.emergencyStop()) {
-      recorder.markStop();
-      if (device?.id) void adminApi.logActivity(device.id, "estop");
-      toast.add({ title: "已归零并清除波形", variant: "success" });
+      if (mode === "admin") {
+        recorder?.markStop();
+      }
+      toast.add({ title: i18n.t("control.stopped"), variant: "success" });
     }
-  }, [canControl, device?.id, recorder, strength, toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canControl, mode, strength, toast]);
 
   const patchSettings = useCallback((partial: Partial<Settings>) => {
     setSettings((prev) => {
@@ -126,35 +132,36 @@ export function ConsoleProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo<ConsoleValue>(() => {
+    const base = {
       relay,
       strength,
-      recorder,
       pulse,
       settings,
-      patchSettings,
       canControl,
       requirePaired,
       emergencyStop,
-    }),
-    [
-      canControl,
-      emergencyStop,
-      patchSettings,
-      pulse,
-      recorder,
-      relay,
-      requirePaired,
-      settings,
-      strength,
-    ],
-  );
+    };
+    return mode === "admin"
+      ? { ...base, recorder, patchSettings }
+      : { ...base, recorder: null };
+  }, [
+    canControl,
+    emergencyStop,
+    mode,
+    patchSettings,
+    pulse,
+    recorder,
+    relay,
+    requirePaired,
+    settings,
+    strength,
+  ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function useConsole() {
+export function useConsole(): ConsoleValue {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useConsole outside provider");
   return ctx;

@@ -7,9 +7,11 @@ import { WaveCard } from "../../components/WaveCard";
 import { V4Channel, qrPayload } from "../../lib/protocol";
 import { WAVE_PRESETS } from "../../lib/waves";
 import { shareApi, shareCan, type ShareMeta, type ShareUnlock } from "../../lib/api/share";
-import { ShareConsoleProvider, useShareConsole } from "./ShareConsoleProvider";
+import { ConsoleProvider, useConsole } from "../../state/ConsoleProvider";
+import { useTranslation } from "react-i18next";
 
 export function SharePage() {
+  const { t } = useTranslation();
   const { token } = useParams();
   const [meta, setMeta] = useState<ShareMeta | null>(null);
   const [metaErr, setMetaErr] = useState<string | null>(null);
@@ -52,26 +54,26 @@ export function SharePage() {
     }
   }
 
-  if (!token) return <Dead title="无效链接" />;
-  if (metaErr) return <Dead title="链接不存在" />;
+  if (!token) return <Dead title={t("share.invalid")} />;
+  if (metaErr) return <Dead title={t("share.missing")} />;
   if (!meta) return <p className="p-8 text-sm text-[var(--muted)]">…</p>;
-  if (meta.expired) return <Dead title="链接已过期" />;
-  if (meta.revoked) return <Dead title="链接已撤销" />;
+  if (meta.expired) return <Dead title={t("share.expired")} />;
+  if (meta.revoked) return <Dead title={t("share.revoked")} />;
 
   if (!session) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">Share</p>
-        <h1 className="mt-2 text-3xl font-semibold">{meta.deviceName ?? "设备"}</h1>
+        <h1 className="mt-2 text-3xl font-semibold">{meta.deviceName ?? t("control.device")}</h1>
         <p className="mt-2 text-sm text-neutral-500">
-          {meta.requiresPassword ? "输入密码后才能控制这一台设备。" : "正在解锁…"}
+          {meta.requiresPassword ? t("share.needPasswordHint") : t("common.loading")}
         </p>
         {meta.requiresPassword ? (
           <form className="mt-6 flex flex-col gap-3" onSubmit={(e) => void unlock(e)}>
             <input
               type="password"
               className="rounded-xl border border-black/10 px-3 py-2 text-sm"
-              placeholder="分享密码"
+              placeholder={t("share.passwordPlaceholder")}
               value={password}
               onChange={(e) => setPassword(e.currentTarget.value)}
             />
@@ -81,7 +83,7 @@ export function SharePage() {
               disabled={busy}
               className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white"
             >
-              解锁
+              {t("share.unlock")}
             </button>
           </form>
         ) : null}
@@ -90,14 +92,15 @@ export function SharePage() {
   }
 
   return (
-    <ShareConsoleProvider sessionId={session.sessionId}>
+    <ConsoleProvider sessionId={session.sessionId} mode="share">
       <ShareDesk session={session} />
-    </ShareConsoleProvider>
+    </ConsoleProvider>
   );
 }
 
 function ShareDesk({ session }: { session: ShareUnlock }) {
-  const { relay, strength, pulse, canControl, requirePaired, emergencyStop } = useShareConsole();
+  const { t } = useTranslation();
+  const { relay, strength, pulse, canControl, requirePaired, emergencyStop } = useConsole();
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const showStrength = shareCan(session.permissions, "device.control.strength");
   const showWave = shareCan(session.permissions, "device.control.wave");
@@ -109,17 +112,17 @@ function ShareDesk({ session }: { session: ShareUnlock }) {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-neutral-400">有限控制</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-neutral-400">{t("share.limited")}</p>
           <h1 className="text-2xl font-semibold">{session.deviceName}</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            控制端 {relay.state}
-            {relay.appId ? " · APP 已连接" : " · 等待 APP"}
+            {t("share.controller")} {relay.state}
+            {relay.appId ? ` · ${t("pair.appOn")}` : ` · ${t("pair.waitApp")}`}
           </p>
         </div>
         <div className="flex gap-2">
           {(relay.state === "disconnected" || relay.state === "error" || relay.state === "idle") && (
             <button type="button" className="rounded-xl border px-3 py-1.5 text-sm" onClick={relay.connect}>
-              重连
+              {t("control.reconnect")}
             </button>
           )}
           <button
@@ -127,7 +130,7 @@ function ShareDesk({ session }: { session: ShareUnlock }) {
             className="rounded-xl border px-3 py-1.5 text-sm"
             onClick={() => void shareApi.logout().then(() => window.location.reload())}
           >
-            退出
+            {t("share.logout")}
           </button>
         </div>
       </div>
@@ -153,7 +156,7 @@ function ShareDesk({ session }: { session: ShareUnlock }) {
           className="mb-4 w-full rounded-xl bg-red-600 py-3 text-white"
           onClick={emergencyStop}
         >
-          急停
+          {t("control.estop")}
         </button>
       ) : null}
 

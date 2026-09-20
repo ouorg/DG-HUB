@@ -10,7 +10,7 @@ import { PageHeader } from "../layout/PageHeader";
 import { ThemeLocaleControls } from "../layout/ThemeLocaleControls";
 import { DEFAULT_SETTINGS } from "../lib/settings";
 import { useAppToast } from "../lib/toast";
-import { useConsole } from "../state/ConsoleProvider";
+import { useAdminConsole as useConsole } from "../state/AdminConsoleBridge";
 
 export function SettingsPage() {
   const { t } = useTranslation();

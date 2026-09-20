@@ -2,7 +2,8 @@ import { bumpMcpUsage } from "../db/mcp";
 import { getDeviceById, listDevicesByAdmin } from "../db/devices";
 import { insertActivity } from "../db/logs";
 import { Permission, can, type Principal } from "../auth/principal";
-import { WAVE_FRAMES, WAVE_IDS } from "./waves";
+import { addIntensity, channelIndex, clearOperate, pulseOp, resetIntensity, tileFrames, V4Channel } from "../../shared/protocol/v4";
+import { WAVE_BY_ID, WAVE_IDS } from "../../shared/protocol/waves";
 
 const PROTOCOL = "2025-03-26";
 
@@ -230,39 +231,8 @@ async function doOp(env: Env, sessionId: string, data: unknown) {
   return (await res.json()) as DoStatus & { ok?: boolean; error?: string };
 }
 
-function rpcReq(m: string, data?: unknown) {
-  return { t: "req", reqId: crypto.randomUUID(), m, data };
-}
-
-function addOp(slotId: string, channel: 0 | 1, delta: number) {
-  return rpcReq("device.op", { s: slotId, c: channel, t: 3, v: delta });
-}
-
-function resetOp(slotId: string, channel: 0 | 1) {
-  return rpcReq("device.op", { s: slotId, c: channel, t: 7, v: 0 });
-}
-
-function clearOp(slotId: string) {
-  return rpcReq("device.op.clear", { s: slotId });
-}
-
-function pulseOp(slotId: string, channel: 0 | 1, frames: string[], durationMs: number) {
-  return rpcReq("device.op", { s: slotId, c: channel, t: 0, d: durationMs, im: true, v: frames });
-}
-
-function channels(ch: string): Array<0 | 1> {
-  if (ch === "A") return [0];
-  if (ch === "B") return [1];
-  return [0, 1];
-}
-
-function tile(base: string[], durationS: number): string[] {
-  if (!base.length) return [];
-  const total = Math.max(1, Math.round(durationS * 10));
-  const out: string[] = [];
-  for (let i = 0; i < total; i++) out.push(base[i % base.length]!);
-  return out;
-}
+// V4 wire encoding is shared with the browser console (shared/protocol/v4).
+const channels = (ch: string) => channelIndex(ch === "A" || ch === "B" || ch === "AB" ? ch : "AB");
 
 async function callTool(name: string, args: Record<string, unknown>, env: Env, principal: Principal) {
   if (name === "list_devices") {
@@ -318,7 +288,7 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
         next = 0;
         clamped = true;
       }
-      if (delta !== 0) await doOp(env, device.session_id, addOp(slotId, c, delta));
+      if (delta !== 0) await doOp(env, device.session_id, addIntensity(slotId, c, delta));
     }
     await insertActivity(env.DB, {
       deviceId: device.id,
@@ -354,7 +324,7 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
         delta = delta > 0 ? caps.step : -caps.step;
         clamped = true;
       }
-      if (delta !== 0) await doOp(env, device.session_id, addOp(slotId, c, delta));
+      if (delta !== 0) await doOp(env, device.session_id, addIntensity(slotId, c, delta));
     }
     await insertActivity(env.DB, {
       deviceId: device.id,
@@ -367,8 +337,8 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
   }
 
   if (name === "reset_strength") {
-    await doOp(env, device.session_id, resetOp(slotId, 0));
-    await doOp(env, device.session_id, resetOp(slotId, 1));
+    await doOp(env, device.session_id, resetIntensity(slotId, V4Channel.A));
+    await doOp(env, device.session_id, resetIntensity(slotId, V4Channel.B));
     await insertActivity(env.DB, {
       deviceId: device.id,
       actorType: "MCP",
@@ -381,8 +351,8 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
 
   if (name === "play_wave") {
     const wave = String(args.wave ?? "").toUpperCase();
-    const frames = WAVE_FRAMES[wave];
-    if (!frames) return { error: "unknown_wave", ids: WAVE_IDS };
+    const waveDef = WAVE_BY_ID.get(wave);
+    if (!waveDef) return { error: "unknown_wave", ids: WAVE_IDS };
     let duration = Number(args.duration_s ?? caps.waveS ?? 30);
     if (!Number.isFinite(duration) || duration <= 0) duration = caps.waveS ?? 30;
     const capS = caps.waveS ?? 30;
@@ -391,7 +361,7 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
       duration = capS;
       clamped = true;
     }
-    const tiled = tile(frames, duration);
+    const tiled = tileFrames(waveDef.frames, duration);
     const chs = channels(String(args.channel ?? "A"));
     for (const c of chs) {
       await doOp(env, device.session_id, pulseOp(slotId, c, tiled, Math.round(duration * 1000)));
@@ -407,7 +377,7 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
   }
 
   if (name === "stop_wave") {
-    await doOp(env, device.session_id, clearOp(slotId));
+    await doOp(env, device.session_id, clearOperate(slotId));
     await insertActivity(env.DB, {
       deviceId: device.id,
       actorType: "MCP",
@@ -419,9 +389,9 @@ async function callTool(name: string, args: Record<string, unknown>, env: Env, p
   }
 
   if (name === "emergency_stop") {
-    await doOp(env, device.session_id, resetOp(slotId, 0));
-    await doOp(env, device.session_id, resetOp(slotId, 1));
-    await doOp(env, device.session_id, clearOp(slotId));
+    await doOp(env, device.session_id, resetIntensity(slotId, V4Channel.A));
+    await doOp(env, device.session_id, resetIntensity(slotId, V4Channel.B));
+    await doOp(env, device.session_id, clearOperate(slotId));
     await insertActivity(env.DB, {
       deviceId: device.id,
       actorType: "MCP",

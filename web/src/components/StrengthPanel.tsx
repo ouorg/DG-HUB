@@ -4,6 +4,7 @@ import { Text } from "./ui/text";
 import { Slider } from "./ui/slider";
 import { Minus, Plus } from "lucide-react";
 import { EmergencyStop } from "./EmergencyStop";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   a: number;
@@ -40,6 +41,7 @@ export function StrengthPanel({
   pulseA,
   pulseB,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex flex-col gap-5"
@@ -54,7 +56,7 @@ export function StrengthPanel({
             variant={linkAB ? "primary" : "secondary"}
             onClick={onToggleLink}
           >
-            {linkAB ? "A/B 已联动" : "A/B 联动"}
+            {linkAB ? t("control.linkOn") : t("control.linkOff")}
           </Button>
         </div>
       ) : null}
@@ -108,13 +110,14 @@ function ChannelRow({
   onSet: (value: number, immediate?: boolean) => void;
   onNudge: (up: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const cap = Math.max(0, Math.min(200, max || 200));
 
   return (
     <div className={boxed ? "dg-panel flex flex-col gap-4 p-6" : "flex flex-col gap-2"}>
       <div className="flex items-baseline justify-between">
         <Text variant="body" bold>
-          {label} 通道
+          {t("control.channel", { label })}
         </Text>
         <Text variant="secondary" size="xs">
           {value} / {cap}
@@ -140,7 +143,7 @@ function ChannelRow({
           icon={Minus}
           disabled={disabled}
           onClick={() => onNudge(false)}
-          aria-label={`${label} 减 1`}
+          aria-label={t("control.dec", { label })}
         />
         <Input
           size="sm"
@@ -149,7 +152,7 @@ function ChannelRow({
           max={cap}
           disabled={disabled}
           value={String(value)}
-          aria-label={`${label} 强度`}
+          aria-label={t("control.strength", { label })}
           onChange={(event) => {
             const n = Number(event.currentTarget.value);
             if (Number.isFinite(n)) onSet(n, true);
@@ -162,7 +165,7 @@ function ChannelRow({
           icon={Plus}
           disabled={disabled}
           onClick={() => onNudge(true)}
-          aria-label={`${label} 加 1`}
+          aria-label={t("control.inc", { label })}
         />
       </div>
     </div>

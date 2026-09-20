@@ -1,6 +1,12 @@
-const KEY = "coyote-records-v1";
+import i18n from "../i18n";
 
-export type RecordTag = "练习" | "正式" | "";
+const KEY = "dg-hub-records-v1";
+
+/** Stable record tags; labels live in i18n (`record.tag.*`). Old zh values migrate on load. */
+export type RecordTag = "practice" | "official" | "";
+
+/** `practice` / `official` / `""` */
+export const RECORD_TAGS: readonly RecordTag[] = ["", "practice", "official"];
 
 export interface SessionRecord {
   id: string;
@@ -15,62 +21,70 @@ export interface SessionRecord {
   tag: RecordTag;
 }
 
+function migrateTag(tag: unknown): RecordTag {
+  if (tag === "practice" || tag === "official" || tag === "") return tag;
+  if (tag === i18n.t("record.tag.practice")) return "practice";
+  if (tag === i18n.t("record.tag.official")) return "official";
+  return "";
+}
+
+function migrate(rec: SessionRecord): SessionRecord {
+  return { ...rec, tag: migrateTag(rec.tag) };
+}
+
 export function loadRecords(): SessionRecord[] {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as SessionRecord[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(migrate);
   } catch {
     return [];
   }
 }
 
-export function saveRecords(list: SessionRecord[]) {
+function persist(list: SessionRecord[]) {
   localStorage.setItem(KEY, JSON.stringify(list));
 }
 
 export function upsertRecord(list: SessionRecord[], rec: SessionRecord): SessionRecord[] {
   const i = list.findIndex((r) => r.id === rec.id);
   const next = i >= 0 ? list.map((r) => (r.id === rec.id ? rec : r)) : [rec, ...list];
-  saveRecords(next);
+  persist(next);
   return next;
 }
 
 export function deleteRecord(list: SessionRecord[], id: string): SessionRecord[] {
   const next = list.filter((r) => r.id !== id);
-  saveRecords(next);
+  persist(next);
   return next;
 }
 
 export function clearAllRecords() {
-  saveRecords([]);
+  persist([]);
 }
 
 export function formatDuration(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  if (h > 0) return `${h} 小时 ${m} 分 ${sec} 秒`;
-  if (m > 0) return `${m} 分 ${sec} 秒`;
-  return `${sec} 秒`;
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return i18n.t("record.durationFormat", {
+    hours: h,
+    minutes: m,
+    seconds: s,
+  });
 }
 
 export function formatClock(ts: number): string {
-  const d = new Date(ts);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-}
-
-export function shareText(rec: SessionRecord): string {
-  return [
-    "DG-HUB 战绩",
-    `时长 ${formatDuration(rec.durationMs)}`,
-    `最高 A ${rec.maxA} / B ${rec.maxB}`,
-    formatClock(rec.startedAt),
-    rec.note ? `备注 ${rec.note}` : "",
-  ]
-    .filter(Boolean)
-    .join(" | ");
+  return new Intl.DateTimeFormat(i18n.language, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date(ts));
 }

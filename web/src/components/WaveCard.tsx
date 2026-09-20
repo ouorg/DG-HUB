@@ -1,6 +1,7 @@
 import { Button } from "./ui/button";
 import { Text } from "./ui/text";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   name: string;
@@ -25,6 +26,7 @@ export function WaveCard({
   onBlocked,
   extra,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <article className="dg-panel flex flex-col gap-3 p-4">
       <Text variant="heading3" as="h2">
@@ -45,7 +47,7 @@ export function WaveCard({
             if (!canControl) onBlocked();
           }}
         >
-          {holdingA ? "停 A" : "循环 A"}
+          {holdingA ? t("waves.stopA") : t("waves.loopA")}
         </Button>
         <Button
           size="sm"
@@ -56,7 +58,7 @@ export function WaveCard({
             if (!canControl) onBlocked();
           }}
         >
-          {holdingB ? "停 B" : "循环 B"}
+          {holdingB ? t("waves.stopB") : t("waves.loopB")}
         </Button>
         {extra}
       </div>

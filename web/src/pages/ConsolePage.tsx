@@ -8,40 +8,46 @@ import { StrengthPanel } from "../components/StrengthPanel";
 import { PageHeader } from "../layout/PageHeader";
 import { adminApi } from "../lib/api/admin";
 import { formatDuration } from "../lib/records";
-import { useConsole } from "../state/ConsoleProvider";
+import { useAdminConsole as useConsole } from "../state/AdminConsoleBridge";
+import { useTranslation } from "react-i18next";
 
 export function ConsolePage() {
+  const { t } = useTranslation();
   const { device, loading, error } = useDeviceState();
   const { relay, strength, recorder, pulse, canControl, emergencyStop, requirePaired, settings, patchSettings } =
     useConsole();
 
-  if (loading && !device) return <p className="text-sm text-neutral-500">加载设备…</p>;
+  if (loading && !device) return <p className="text-sm text-neutral-500">{t("device.loadOne")}</p>;
   if (error) {
     return (
       <EmptyState
         icon={QrCode}
-        title="设备不存在"
+        title={t("device.missing")}
         description={error}
-        action={{ label: "返回设备", to: "/admin/devices" }}
+        action={{ label: t("device.back"), to: "/admin/devices" }}
       />
     );
   }
-  if (!device) return <NeedDevice title="控制台" />;
+  if (!device) return <NeedDevice title={t("nav.console")} />;
 
   const paired = relay.state === "paired";
   const online = paired || device.status === "online";
-  const waitHint = !paired ? "等待 APP 扫码配对。页面可用，下发会提示先配对。" : !relay.slotId ? "APP 已接入，等待郊狼。" : null;
+  const waitHint = !paired
+    ? t("control.waitApp")
+    : !relay.slotId
+      ? t("control.waitCoyote")
+      : null;
 
   return (
     <>
       <PageHeader
         title={device.name}
-        description={`${online ? "● 在线" : "○ 离线"} · Session ${device.session_id}`}
+        description={`${online ? "● " : "○ "}${online ? t("device.online") : t("device.offline")} · Session ${device.session_id}`}
         actions={
           <div className="flex gap-2">
             {relay.state === "disconnected" || relay.state === "error" || relay.state === "idle" ? (
               <Button size="sm" onClick={() => relay.connect()}>
-                重连
+                {t("control.reconnect")}
               </Button>
             ) : null}
             <Button
@@ -53,11 +59,11 @@ export function ConsolePage() {
                 void adminApi.logActivity(device.id, "stop");
               }}
             >
-              停止波形
+              {t("control.stopWave")}
             </Button>
             <NavLink to={`/admin/devices/${device.id}/pair`}>
               <Button variant="secondary" size="sm">
-                去配对
+                {t("control.goPair")}
               </Button>
             </NavLink>
           </div>
@@ -65,8 +71,8 @@ export function ConsolePage() {
       />
       {waitHint ? <p className="mb-4 text-sm text-neutral-500">{waitHint}</p> : null}
       <section className="dg-kpi sm:grid-cols-4">
-        <Stat label="设备" value={relay.deviceName ?? device.name} />
-        <Stat label="本次时长" value={recorder.live ? formatDuration(Date.now() - recorder.live.startedAt) : "—"} />
+        <Stat label={t("control.device")} value={relay.deviceName ?? device.name} />
+        <Stat label={t("control.duration")} value={recorder.live ? formatDuration(Date.now() - recorder.live.startedAt) : "—"} />
         <Stat label="A" value={String(strength.local.a)} />
         <Stat label="B" value={String(strength.local.b)} />
       </section>

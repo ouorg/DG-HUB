@@ -1,28 +1,30 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../../layout/PageHeader";
 import { adminApi, type Device, type CreatedMcpGrant, type McpGrant } from "../../lib/api/admin";
 
-const PRESETS: { label: string; ms: number | null }[] = [
-  { label: "1 小时", ms: 60 * 60 * 1000 },
-  { label: "6 小时", ms: 6 * 60 * 60 * 1000 },
-  { label: "24 小时", ms: 24 * 60 * 60 * 1000 },
-  { label: "7 天", ms: 7 * 24 * 60 * 60 * 1000 },
-  { label: "永不过期", ms: null },
+const PRESETS: { key: string; count?: number; ms: number | null }[] = [
+  { key: "share.hours", count: 1, ms: 60 * 60 * 1000 },
+  { key: "share.hours", count: 6, ms: 6 * 60 * 60 * 1000 },
+  { key: "share.hours", count: 24, ms: 24 * 60 * 60 * 1000 },
+  { key: "share.days", count: 7, ms: 7 * 24 * 60 * 60 * 1000 },
+  { key: "mcp.permanent", ms: null },
 ];
 
 const PERMS = [
-  { id: "device.control.strength", label: "强度" },
-  { id: "device.control.wave", label: "波形" },
-  { id: "device.control.stop", label: "急停" },
+  { id: "device.control.strength", key: "mcp.permStrength" },
+  { id: "device.control.wave", key: "mcp.permWave" },
+  { id: "device.control.stop", key: "mcp.permStop" },
 ];
 
 export function McpPage() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const pre = params.get("device") ?? "";
   const [grants, setGrants] = useState<McpGrant[]>([]);
   const [devices, setDevices] = useState<Device[]>([]);
-  const [name, setName] = useState("Claude 家用");
+  const [name, setName] = useState(t("mcp.defaultName"));
   const [scope, setScope] = useState<"all" | "devices">(pre ? "devices" : "all");
   const [selected, setSelected] = useState<string[]>(pre ? [pre] : []);
   const [preset, setPreset] = useState(2);
@@ -77,7 +79,7 @@ export function McpPage() {
   }
 
   async function revoke(id: string) {
-    if (!window.confirm("撤销后 Token 立刻失效。")) return;
+    if (!window.confirm(t("mcp.revokeConfirm"))) return;
     setBusy(true);
     try {
       await adminApi.revokeMcpGrant(id);
@@ -106,22 +108,22 @@ export function McpPage() {
 
   return (
     <>
-      <PageHeader title="MCP" description="给 Claude / Cursor / Grok 签发远程控制授权。匿名用户看不见。" />
+      <PageHeader title={t("mcp.title")} description={t("mcp.desc2")} />
       {err ? <p className="mb-3 text-sm text-red-600">{err}</p> : null}
 
       <section className="rounded-2xl border border-black/10 p-4">
-        <h2 className="text-base font-semibold">新建授权</h2>
+        <h2 className="text-base font-semibold">{t("mcp.new")}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
-            名称
+            {t("mcp.name")}
             <input className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" value={name} onChange={(e) => setName(e.currentTarget.value)} />
           </label>
           <label className="text-sm">
-            时长
+            {t("mcp.ttl")}
             <select className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" value={preset} onChange={(e) => setPreset(Number(e.currentTarget.value))}>
               {PRESETS.map((p, i) => (
-                <option key={p.label} value={i}>
-                  {p.label}
+                <option key={`${p.key}-${p.count ?? "never"}`} value={i}>
+                  {p.count == null ? t(p.key) : t(p.key, { count: p.count })}
                 </option>
               ))}
             </select>
@@ -130,11 +132,11 @@ export function McpPage() {
         <div className="mt-3 flex gap-4 text-sm">
           <label className="flex items-center gap-2">
             <input type="radio" checked={scope === "all"} onChange={() => setScope("all")} />
-            我的全部设备
+            {t("mcp.all")}
           </label>
           <label className="flex items-center gap-2">
             <input type="radio" checked={scope === "devices"} onChange={() => setScope("devices")} />
-            指定设备
+            {t("mcp.devices")}
           </label>
         </div>
         {scope === "devices" ? (
@@ -147,7 +149,7 @@ export function McpPage() {
                 </label>
               </li>
             ))}
-            {devices.length === 0 ? <li className="text-neutral-500">还没有设备</li> : null}
+            {devices.length === 0 ? <li className="text-neutral-500">{t("mcp.noDevices")}</li> : null}
           </ul>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
@@ -160,16 +162,16 @@ export function McpPage() {
                   setPerms((prev) => (prev.includes(p.id) ? prev.filter((x) => x !== p.id) : [...prev, p.id]))
                 }
               />
-              {p.label}
+              {t(p.key)}
             </label>
           ))}
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-4 text-sm">
-          <Num label="A 上限" value={capA} max={200} onChange={setCapA} />
-          <Num label="B 上限" value={capB} max={200} onChange={setCapB} />
-          <Num label="步长" value={capStep} max={40} onChange={setCapStep} />
-          <Num label="次/分钟" value={capRpm} max={600} onChange={setCapRpm} />
-          <Num label="波形秒" value={capWaveS} max={120} onChange={setCapWaveS} />
+          <Num label={t("mcp.capA")} value={capA} max={200} onChange={setCapA} />
+          <Num label={t("mcp.capB")} value={capB} max={200} onChange={setCapB} />
+          <Num label={t("mcp.capStep")} value={capStep} max={40} onChange={setCapStep} />
+          <Num label={t("mcp.capRpm")} value={capRpm} max={600} onChange={setCapRpm} />
+          <Num label={t("mcp.capWaveS")} value={capWaveS} max={120} onChange={setCapWaveS} />
         </div>
         <button
           type="button"
@@ -177,21 +179,21 @@ export function McpPage() {
           className="mt-4 rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50"
           onClick={() => void create()}
         >
-          {busy ? "…" : "签发"}
+          {busy ? "…" : t("mcp.issue")}
         </button>
       </section>
 
       {created ? (
         <section className="mt-4 rounded-2xl border border-black/10 p-4">
-          <p className="text-sm font-medium">只显示一次，关掉就没了</p>
+          <p className="text-sm font-medium">{t("mcp.tokenOnce2")}</p>
           <p className="mt-2 break-all font-mono text-xs">URL {created.url}</p>
           <p className="mt-1 break-all font-mono text-xs">Token {created.token}</p>
           <pre className="mt-3 overflow-auto rounded-xl bg-neutral-50 p-3 text-xs">{sample}</pre>
           <button type="button" className="mt-2 text-sm" onClick={() => void navigator.clipboard.writeText(sample)}>
-            复制配置
+            {t("mcp.copyConfig")}
           </button>
           <button type="button" className="ml-3 text-sm text-neutral-500" onClick={() => setCreated(null)}>
-            关闭
+            {t("common.close")}
           </button>
         </section>
       ) : null}
@@ -203,19 +205,19 @@ export function McpPage() {
               <div>
                 <p className="font-medium">{g.name}</p>
                 <p className="mt-1 text-xs text-neutral-500">
-                  {g.scope === "all" ? "全部设备" : `${g.deviceIds.length} 台`} · A{g.capA}/B{g.capB} 步{g.capStep} ·{" "}
-                  {g.revoked ? "已撤销" : g.expired ? "已过期" : g.expiresAt ? new Date(g.expiresAt).toLocaleString() : "永久"}
+                  {g.scope === "all" ? t("mcp.allDevices") : t("mcp.deviceCount", { count: g.deviceIds.length })} · A{g.capA}/B{g.capB} {t("mcp.capStep")}{g.capStep} ·{" "}
+                  {g.revoked ? t("mcp.statusRevoked") : g.expired ? t("mcp.statusExpired") : g.expiresAt ? new Date(g.expiresAt).toLocaleString() : t("mcp.permanent")}
                 </p>
               </div>
               {!g.revoked && !g.expired ? (
                 <button type="button" className="text-red-600" onClick={() => void revoke(g.id)}>
-                  撤销
+                  {t("mcp.revoke")}
                 </button>
               ) : null}
             </div>
           </li>
         ))}
-        {grants.length === 0 ? <li className="text-sm text-neutral-500">还没有 MCP 授权</li> : null}
+        {grants.length === 0 ? <li className="text-sm text-neutral-500">{t("mcp.noGrants")}</li> : null}
       </ul>
     </>
   );

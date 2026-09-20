@@ -10,6 +10,7 @@ import {
   type RpcReq,
   type ServerFrame,
 } from "../lib/protocol";
+import i18n from "../i18n";
 
 export type ConnState =
   | "idle"
@@ -116,7 +117,7 @@ export function useCoyoteSocket(
       if (frame.type === "hello" && frame.clientId) {
         setTargetId(frame.clientId);
         setState("connected");
-        emit({ kind: "info", title: "中继已连接，请扫码" });
+        emit({ kind: "info", title: i18n.t("relay.connected") });
         return;
       }
 
@@ -124,7 +125,7 @@ export function useCoyoteSocket(
         setAppId(frame.clientId);
         appIdRef.current = frame.clientId;
         setState("paired");
-        emit({ kind: "success", title: "APP 已接入" });
+        emit({ kind: "success", title: i18n.t("relay.appOn") });
         const ws = wsRef.current;
         if (ws && ws.readyState === WebSocket.OPEN) {
           ws.send(
@@ -145,20 +146,24 @@ export function useCoyoteSocket(
           setDevices([]);
           setStrength(EMPTY_STRENGTH);
           setState("connected");
-          emit({ kind: "warning", title: "APP 已断开" });
+          emit({ kind: "warning", title: i18n.t("relay.appOff") });
         }
         return;
       }
 
       if (frame.type === "idle_timeout") {
-        emit({ kind: "warning", title: "空闲超时", description: "5 分钟无 APP 接入" });
+        emit({
+          kind: "warning",
+          title: i18n.t("relay.idle"),
+          description: i18n.t("relay.idleHint"),
+        });
         return;
       }
 
       if (frame.type === "error") {
         emit({
           kind: "error",
-          title: "中继错误",
+          title: i18n.t("relay.error"),
           description: String(frame.code ?? frame.message ?? ""),
         });
         return;
@@ -227,8 +232,8 @@ export function useCoyoteSocket(
         if (data.t === "ev" && data.ev === "custom.action") {
           emit({
             kind: "info",
-            title: "APP 反馈",
-            description: `动作 ${String(data.action)}`,
+            title: i18n.t("relay.appFeedback"),
+            description: i18n.t("relay.action", { action: String(data.action) }),
           });
         }
       }
@@ -251,7 +256,11 @@ export function useCoyoteSocket(
 
   const connect = useCallback(() => {
     if (!sessionId) {
-      emit({ kind: "error", title: "未选择设备", description: "先在设备列表创建并进入设备" });
+      emit({
+        kind: "error",
+        title: i18n.t("relay.noDevice"),
+        description: i18n.t("relay.noDeviceHint"),
+      });
       return;
     }
     disconnect();
@@ -266,8 +275,8 @@ export function useCoyoteSocket(
     const timer = window.setTimeout(() => {
       if (hello || wsRef.current !== ws) return;
       ws.close();
-      setError("等待 hello 超时");
-      emit({ kind: "error", title: "连接超时", description: "未收到 hello" });
+      setError(i18n.t("relay.helloTimeout"));
+      emit({ kind: "error", title: i18n.t("relay.timeout"), description: i18n.t("relay.noHello") });
       setState("idle");
     }, 8000);
 
@@ -284,15 +293,19 @@ export function useCoyoteSocket(
           handleFrame(parsed);
         }
       } catch {
-        emit({ kind: "error", title: "连接失败", description: "收到非 JSON 帧" });
+        emit({ kind: "error", title: i18n.t("relay.fail"), description: i18n.t("relay.badJson") });
       }
     };
 
     ws.onerror = () => {
       if (wsRef.current !== ws) return;
       window.clearTimeout(timer);
-      setError("WebSocket 连接失败");
-      emit({ kind: "error", title: "连接失败", description: `无法升级 ${url}` });
+      setError(i18n.t("relay.wsFail"));
+      emit({
+        kind: "error",
+        title: i18n.t("relay.fail"),
+        description: i18n.t("relay.upgradeFailed", { url }),
+      });
       setState("idle");
     };
 

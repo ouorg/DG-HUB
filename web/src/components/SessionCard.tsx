@@ -1,6 +1,7 @@
 import { ClipboardText } from "./ui/clipboard-text";
 import { Text } from "./ui/text";
 import { useAppToast } from "../lib/toast";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   targetId: string | null;
@@ -11,16 +12,17 @@ interface Props {
 }
 
 export function SessionCard({ targetId, appId, slotId, deviceName, error }: Props) {
+  const { t } = useTranslation();
   const toast = useAppToast();
-  const copied = () => toast.add({ title: "已复制", variant: "success" });
+  const copied = () => toast.add({ title: t("common.copied"), variant: "success" });
   return (
     <div className="flex flex-col gap-3">
       <Text variant="heading3" as="h2">
-        会话
+        {t("session.title")}
       </Text>
-      <Field label="控制端 ID" value={targetId} onCopy={copied} />
-      <Field label="APP ID" value={appId} onCopy={copied} />
-      <Field label="设备" value={deviceName ?? slotId} onCopy={copied} />
+      <Field label={t("session.targetId")} value={targetId} onCopy={copied} />
+      <Field label={t("session.appId")} value={appId} onCopy={copied} />
+      <Field label={t("control.device")} value={deviceName ?? slotId} onCopy={copied} />
       {error ? <Text variant="error">{error}</Text> : null}
     </div>
   );

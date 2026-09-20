@@ -1,14 +1,4 @@
-import { BUILTIN_WAVES } from "./pulse/builtin";
-import { LOOP_BATCH_S, sendPulse, tileFrames, type V4ChannelId } from "./protocol";
+import { BUILTIN_WAVES } from "../../../shared/protocol/waves";
 
-export function pulseOp(
-  slotId: string,
-  channel: V4ChannelId,
-  frames: readonly string[],
-  durationS = LOOP_BATCH_S,
-) {
-  const tiled = tileFrames(frames, durationS);
-  return sendPulse(slotId, channel, tiled, Math.round(durationS * 1000));
-}
-
+/** 24 official Coyote waveforms, shared verbatim with the Worker MCP path. */
 export const WAVE_PRESETS = BUILTIN_WAVES;

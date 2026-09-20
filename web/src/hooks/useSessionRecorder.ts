@@ -13,6 +13,7 @@ export function useSessionRecorder(opts: {
   a: number;
   b: number;
   autoSave: boolean;
+  enabled?: boolean;
 }) {
   const [records, setRecords] = useState<SessionRecord[]>(() =>
     typeof window === "undefined" ? [] : loadRecords(),
@@ -21,14 +22,17 @@ export function useSessionRecorder(opts: {
   const liveRef = useRef<SessionRecord | null>(null);
   const [, tick] = useState(0);
 
-  useEffect(() => {
-    if (!opts.paired) return;
-    const id = window.setInterval(() => tick((n) => n + 1), 1000);
-    return () => window.clearInterval(id);
-  }, [opts.paired]);
+  const active = opts.enabled !== false;
+  const paired = active && opts.paired;
 
   useEffect(() => {
-    if (opts.paired && !liveRef.current) {
+    if (!paired) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [paired]);
+
+  useEffect(() => {
+    if (paired && !liveRef.current) {
       const rec: SessionRecord = {
         id: crypto.randomUUID(),
         startedAt: Date.now(),
@@ -39,22 +43,22 @@ export function useSessionRecorder(opts: {
         stops: 0,
         waves: [],
         note: "",
-        tag: "",
+        tag: "" as RecordTag,
       };
       liveRef.current = rec;
       setLive(rec);
     }
-  }, [opts.a, opts.b, opts.paired]);
+  }, [opts.a, opts.b, paired]);
 
   useEffect(() => {
     const rec = liveRef.current;
-    if (!rec || !opts.paired) return;
+    if (!rec || !paired) return;
     rec.maxA = Math.max(rec.maxA, opts.a);
     rec.maxB = Math.max(rec.maxB, opts.b);
     rec.endedAt = Date.now();
     rec.durationMs = rec.endedAt - rec.startedAt;
     setLive({ ...rec });
-  }, [opts.a, opts.b, opts.paired]);
+  }, [opts.a, opts.b, paired]);
 
   const markStop = useCallback(() => {
     if (!liveRef.current) return;
